@@ -2,6 +2,8 @@ import random
 from datetime import date, timedelta
 from sqlalchemy import create_engine, Column, Integer, String, Date, ForeignKey
 from sqlalchemy.orm import declarative_base, relationship, sessionmaker
+from faker import Faker
+
 
 Base = declarative_base()
 
@@ -85,38 +87,6 @@ Base.metadata.create_all(engine)
 # RANDOM DATA
 # -----------------------
 
-first_names = [
-"Ivan","Petr","Anna","Olga","Sergey","Maria","Ali","Tamerlan","Vladimir",
-"Alexander","Dmitry","Nikolai","Andrey","Mikhail","Yuri","Pavel","Denis","Artem",
-"Roman","Kirill","Maxim","Egor","Oleg","Vadim","Victor","Boris","Stepan",
-"Ilya","Timur","Ruslan","Leonid","Konstantin","Gleb","Stanislav","Igor",
-"Vladislav","Anton","Yaroslav","Nikita","Danil","Bogdan","Semyon","Arseny",
-"Rodion","Savely","Timofey","Matvey","Mark","Lev","David","Arman","Emil",
-"Albert","Robert","Ernest","Artur","Eduard","German","Valery","Anatoly",
-"Grigory","Fyodor","Arkadey","Vsevolod","Yevgeny","Yakov","Sultan","Murad",
-"Rinat","Ramil","Rashid","Iskander","Damir","Marat","Elmir","Karim","Samir",
-"Azamat","Rustam","Ilshat","Kamil","Farid","Aziz","Said","Imran","Aydar",
-"Alikhan","Zaur","Magomed","Shamil","Adam","Ibragim","Khasan","Osman","Suleiman",
-"Fatima","Elena","Irina","Natalia","Tatiana","Svetlana","Yulia","Ekaterina"
-]
-last_names = [
-"Ivanov","Petrov","Sidorov","Smirnov","Kuznetsov","Karaman","Zhigarev","Falev",
-"Popov","Volkov","Sokolov","Lebedev","Kozlov","Novikov","Morozov","Solovyov",
-"Vasiliev","Zaitsev","Pavlov","Semenov","Golubev","Vinogradov","Bogdanov",
-"Vorobyov","Fedorov","Mikhailov","Belyaev","Tarasov","Belov","Komarov",
-"Orlov","Kiselev","Makarov","Andreev","Nikolaev","Zakharov","Zhuravlev",
-"Frolov","Krylov","Maximov","Filippov","Gusev","Karpov","Mironov","Chernov",
-"Shiryaev","Gavrilov","Tikhonov","Sobolev","Baranov","Savelyev","Titov",
-"Kulikov","Alexeev","Danilov","Sorokin","Antonov","Bykov","Gerasimov",
-"Kondratiev","Kovalev","Iljin","Gromov","Yakovlev","Grigoriev","Loginov",
-"Efimov","Korolev","Kolesnikov","Nikiforov","Konovalov","Lavrov","Kabanov",
-"Belkin","Kudryavtsev","Shapovalov","Abramov","Klimov","Rogov","Maslov",
-"Panin","Agapov","Borisov","Yermakov","Maltsev","Blinov","Kalinin",
-"Karimov","Akhmetov","Sultanov","Magomedov","Ismailov","Rashidov",
-"Yusupov","Akhmedov","Kadyrov","Tursunov","Abdullaev","Rakhimov",
-"Usmanov","Nazarov","Gafurov","Polynin"
-]
-
 subjects_list = [
     "Math",
     "Physics",
@@ -126,7 +96,8 @@ subjects_list = [
     "English"
 ]
 
-
+fake = Faker()
+    
 # -----------------------
 # FILL FUNCTIONS
 # -----------------------
@@ -146,8 +117,8 @@ def fill_teachers(n=5000):
 
     for _ in range(n):
         teacher = Teacher(
-            first_name=random.choice(first_names),
-            last_name=random.choice(last_names),
+            first_name=fake.name().split()[0],
+            last_name=fake.name().split()[1],
             experience=random.randint(1, 40),
             subject=random.choice(subjects)
         )
@@ -157,15 +128,18 @@ def fill_teachers(n=5000):
 
 
 def fill_classes(n=167):
+    ltrs = ['А','Б','В','Г','Д','Е','Ё','Ж','З','И','Й','К','Л','М', 'Н','О','П','Р','С','Т','У','Ф','Х','Ц','Ч','Ш','Щ', 'Ъ','Ы','Ь','Э','Ю','Я']
+    
     teachers = session.query(Teacher).all()
-
-    for i in range(n):
-        c = Class(
-            class_name=f"{5+i}A",
-            room_num=random.randint(100, 400),
-            teacher=random.choice(teachers)
-        )
-        session.add(c)
+    # for _ in range(n):
+    for ltr in ltrs:
+        for i in range(1, 12):
+            c = Class(
+                class_name=f"{i}{ltr}",
+                room_num=random.randint(100, 400),
+                teacher=random.choice(teachers)
+            )
+            session.add(c)
 
     session.commit()
 
@@ -177,8 +151,8 @@ def fill_students(n=5000):
         birth = date.today() - timedelta(days=random.randint(4000, 6000))
 
         student = Student(
-            first_name=random.choice(first_names),
-            last_name=random.choice(last_names),
+            first_name=fake.name().split()[0],
+            last_name=fake.name().split()[1],
             birth_date=birth,
             class_=random.choice(classes)
         )
